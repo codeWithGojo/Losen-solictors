@@ -187,3 +187,28 @@ body:before{content:"";position:fixed;z-index:120;top:0;left:0;height:2px;width:
 .mid-cta-actions{display:flex;flex-direction:column;align-items:flex-start;gap:18px;flex-shrink:0}
 .mid-cta .button-dark{white-space:nowrap}
 @media(max-width:760px){.mid-cta-section{padding:35px 0}.mid-cta{padding:27px 22px;align-items:flex-start;flex-direction:column;gap:24px}.mid-cta-actions{width:100%}.mid-cta-actions .button{width:100%;justify-content:space-between}}
+
+/* Brand refinement: less ornament, more editorial restraint */
+:root{--accent:#927653;--accent-soft:#c9b99f}
+html[data-theme=dark]{--accent:#c3a77f;--accent-soft:#544632}
+.hero-grain{opacity:.07;background-size:25px 25px}
+.hero-stamp{display:none!important}
+.hero-image-caption{background:linear-gradient(0deg,rgba(10,12,11,.72),transparent);padding:34px 22px 18px}
+.hero-image-caption span{letter-spacing:.16em}
+.eyebrow{letter-spacing:.15em}
+.hero-slide-kicker{letter-spacing:.14em}
+.practice-icon-mark{border-color:var(--line);margin-bottom:19px}
+.practice-card:hover .practice-icon-mark{background:var(--surface-2);color:var(--accent);border-color:var(--accent)}
+.practice-card:hover,.partner-card:hover{box-shadow:0 14px 36px rgba(12,16,14,.07)}
+.mid-cta-section{background:var(--bg)}
+.mid-cta{border-color:var(--line);box-shadow:none}
+.contact-wrap{box-shadow:none}
+.contact-art{filter:grayscale(1);opacity:.72}
+.hero-frame{box-shadow:0 18px 48px rgba(12,16,14,.10)}
+.hero-frame img{filter:saturate(.72)}
+.hero-copy .hero-footnote{font-size:9px;letter-spacing:.02em}
+@media(max-width:760px){
+ .hero-frame{height:clamp(230px,62vw,340px)}
+ .hero-image-caption{padding:27px 15px 12px}
+ .hero-image-caption b{font-size:12px}
+}
