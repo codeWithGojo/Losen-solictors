@@ -248,7 +248,7 @@
       'Name: ' + formData.get('name'),
       'Contact: ' + formData.get('reply'),
       'Message: ' + formData.get('message')
-    ].join('\\n');
+    ].join('\n');
     const gmailCompose = 'https://mail.google.com/mail/?view=cm&fs=1&to=' +
       encodeURIComponent('losensolicitors@gmail.com') +
       '&su=' + encodeURIComponent('Website enquiry - Losen Solicitors') +
