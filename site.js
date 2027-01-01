@@ -107,6 +107,56 @@
     }
   }
 
+
+  // Hide the fixed header while moving down; restore it when the reader reverses direction.
+  let lastScrollY = window.scrollY;
+  let scrollTicking = false;
+  const updateScrollChrome = () => {
+    const currentY = window.scrollY;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const progress = Math.min(100, Math.max(0, currentY / maxScroll * 100));
+    root.style.setProperty('--scroll-progress', progress + '%');
+    if (header) {
+      const menuOpen = menuButton?.getAttribute('aria-expanded') === 'true';
+      if (currentY < 80 || currentY < lastScrollY - 6 || menuOpen) {
+        header.classList.remove('is-hidden');
+      } else if (currentY > lastScrollY + 8) {
+        header.classList.add('is-hidden');
+      }
+    }
+    lastScrollY = currentY;
+    scrollTicking = false;
+  };
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      window.requestAnimationFrame(updateScrollChrome);
+      scrollTicking = true;
+    }
+  }, { passive: true });
+  window.addEventListener('resize', updateScrollChrome, { passive: true });
+  updateScrollChrome();
+
+  // Keep the desktop navigation's current section clear without changing page content.
+  const navLinks = [...document.querySelectorAll('.desktop-nav a[href^="#"]')];
+  const navSections = navLinks
+    .map(link => document.querySelector(link.getAttribute('href')))
+    .filter(Boolean);
+  if ('IntersectionObserver' in window && navSections.length) {
+    const sectionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        navLinks.forEach(link => {
+          if (link.getAttribute('href') === '#' + entry.target.id) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      });
+    }, { rootMargin: '-28% 0px -58% 0px' });
+    navSections.forEach(section => sectionObserver.observe(section));
+  }
+
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 })();
