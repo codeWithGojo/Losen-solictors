@@ -248,3 +248,17 @@ html[data-theme=dark]{--accent:#c3a77f;--accent-soft:#544632}
 
 .people-note-logo{display:block;width:68px;height:68px;object-fit:contain;object-position:left center;margin:0 0 4px;background:#f3eee5;padding:5px;border-radius:7px}
 .people-note-mark{display:none}
+
+/* Compact circular WhatsApp contact shortcut */
+.floating-whatsapp{
+  width:58px;height:58px;min-height:58px;padding:0;
+  aspect-ratio:1;border-radius:50%;
+  display:grid;place-items:center;gap:0;
+}
+.floating-whatsapp svg{width:27px;height:27px}
+.floating-whatsapp b{display:none}
+.floating-whatsapp:hover{transform:translateY(-3px) scale(1.04)}
+@media(max-width:760px){
+  .floating-whatsapp{width:54px;height:54px;min-height:54px;right:14px;bottom:14px}
+  .floating-whatsapp svg{width:25px;height:25px}
+}
