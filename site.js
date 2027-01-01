@@ -235,7 +235,7 @@
     statCounters.forEach(counter => counterObserver.observe(counter));
   }
 
-  // The form opens a pre-filled WhatsApp enquiry; it does not silently collect data.
+  // The form opens a pre-addressed Gmail compose window; it does not silently collect data.
   const contactForm = document.getElementById('contactForm');
   contactForm?.addEventListener('submit', event => {
     event.preventDefault();
@@ -248,8 +248,12 @@
       'Name: ' + formData.get('name'),
       'Contact: ' + formData.get('reply'),
       'Message: ' + formData.get('message')
-    ].join('\n');
-    window.open('https://wa.me/2349028048121?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+    ].join('\\n');
+    const gmailCompose = 'https://mail.google.com/mail/?view=cm&fs=1&to=' +
+      encodeURIComponent('losensolicitors@gmail.com') +
+      '&su=' + encodeURIComponent('Website enquiry - Losen Solicitors') +
+      '&body=' + encodeURIComponent(message);
+    window.open(gmailCompose, '_blank', 'noopener,noreferrer');
   });
 
   const year = document.getElementById('year');
