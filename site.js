@@ -5,6 +5,23 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const seenIntroKey = 'losen-intro-seen-v1';
 
+  // Move the fractured plaster backdrop at a slower rate than the page
+  // to create a restrained scroll-parallax effect without affecting content.
+  if (!reducedMotion) {
+    let wallFrame = 0;
+    const updateWallParallax = () => {
+      if (wallFrame) return;
+      wallFrame = window.requestAnimationFrame(() => {
+        const offset = Math.round(window.scrollY * -0.12);
+        root.style.setProperty('--wall-scroll-offset', offset + 'px');
+        wallFrame = 0;
+      });
+    };
+    window.addEventListener('scroll', updateWallParallax, { passive: true });
+    updateWallParallax();
+  }
+
+
   // Keep the requested three-second visual entrance to the first visit in a tab.
   if (intro) {
     let seen = false;
