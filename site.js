@@ -160,9 +160,9 @@
 
   // Accessible three-message hero rotator.
   const heroSlides = [
-    { kicker: 'LEGAL COUNSEL, CLEARLY CONSIDERED', title: 'Clear counsel.<br><em>Confident</em> decisions.', text: 'Thoughtful legal guidance for businesses and individuals navigating important decisions, complex transactions and disputes.' },
-    { kicker: 'BUSINESS MINDED. LEGALLY GROUNDED.', title: 'Sound advice for<br><em>ambitious</em> business.', text: 'Practical support across corporate, commercial, taxation and regulatory matters, shaped around your objectives.' },
-    { kicker: 'WHEN THE DETAILS MATTER', title: 'A steady hand<br>through <em>complexity.</em>', text: 'Careful analysis and considered representation for disputes, property matters and important legal decisions.' }
+    { kicker: 'ADVICE FOR DECISIONS THAT MATTER', title: 'Know what matters.<br><em>Decide</em> with clarity.', text: 'Legal advice for the decisions, obligations and disagreements that shape businesses and personal interests.' },
+    { kicker: 'FOR THE WORK OF BUSINESS.', title: 'Business decisions,<br><em>properly</em> considered.', text: 'From governance and contracts to tax and regulation, we help identify the legal issues behind the commercial decision.' },
+    { kicker: 'WHEN A DISPUTE TAKES SHAPE', title: 'Understand the risk.<br><em>Choose</em> the response.', text: 'We assess the facts, evidence and available routes so you can make an informed decision about what comes next.' }
   ];
   const heroTitle = document.getElementById('heroSlideTitle');
   const heroText = document.getElementById('heroSlideText');
