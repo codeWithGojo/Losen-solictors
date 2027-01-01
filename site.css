@@ -453,3 +453,18 @@ body::after{
   }
   .hero-grid{min-height:calc(100svh - 225px)}
 }
+
+
+/* Keep the fractured wall texture above the body background, but below
+   every page section so it is actually visible behind the content. */
+body::after{
+  z-index:0!important;
+  opacity:.32!important;
+}
+body>*{
+  position:relative;
+  z-index:1;
+}
+.site-header{z-index:100!important}
+.floating-whatsapp{z-index:95!important}
+@media(max-width:760px){body::after{opacity:.23!important}}
