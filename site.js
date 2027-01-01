@@ -158,11 +158,60 @@
   }
 
 
+  // Load the prepared hero assets in small text parts so the static site can serve them reliably.
+  const heroMedia = {
+    justice: { parts: 13, type: 'image/webp' },
+    losen: { parts: 5, type: 'image/webp' },
+    legal: { parts: 4, type: 'video/mp4' }
+  };
+  const heroMediaCache = new Map();
+  const heroImage = document.getElementById('heroBackgroundImage');
+  const heroVideo = document.getElementById('heroBackgroundVideo');
+  let activeHeroVideoUrl = null;
+  const getHeroMedia = (key) => {
+    if (heroMediaCache.has(key)) return heroMediaCache.get(key);
+    const spec = heroMedia[key];
+    const promise = Promise.all(Array.from({length:spec.parts},(_,index)=>{
+      const part = String(index+1).padStart(2,'0');
+      return fetch('/hero-media/' + key + '-' + part + '.txt', {cache:'force-cache'}).then(response=>{
+        if(!response.ok) throw new Error('Hero media part unavailable: ' + key + '-' + part);
+        return response.text();
+      });
+    })).then(parts=>parts.join(''));
+    heroMediaCache.set(key,promise);
+    promise.catch(()=>heroMediaCache.delete(key));
+    return promise;
+  };
+  const setHeroMedia = async (key) => {
+    try {
+      const spec = heroMedia[key];
+      const encoded = await getHeroMedia(key);
+      if (spec.type === 'video/mp4') {
+        const bytes = Uint8Array.from(atob(encoded),character=>character.charCodeAt(0));
+        const blobUrl = URL.createObjectURL(new Blob([bytes],{type:spec.type}));
+        if (activeHeroVideoUrl) URL.revokeObjectURL(activeHeroVideoUrl);
+        activeHeroVideoUrl = blobUrl;
+        heroVideo.src = blobUrl;
+        heroVideo.classList.add('is-active');
+        heroImage.classList.add('is-hidden');
+        heroVideo.load();
+        const playResult = heroVideo.play();
+        if (playResult && typeof playResult.catch === 'function') playResult.catch(()=>{});
+      } else {
+        heroVideo.pause();
+        heroVideo.classList.remove('is-active');
+        heroImage.classList.remove('is-hidden');
+        heroImage.src = 'data:' + spec.type + ';base64,' + encoded;
+      }
+    } catch (error) {
+      console.error('Could not load hero media', key, error);
+    }
+  };
   // Accessible three-message hero rotator.
   const heroSlides = [
-    { kicker: 'ADVICE FOR DECISIONS THAT MATTER', title: 'Know what matters.<br><em>Decide</em> with clarity.', text: 'Legal advice for the decisions, obligations and disagreements that shape businesses and personal interests.' },
-    { kicker: 'FOR THE WORK OF BUSINESS.', title: 'Business decisions,<br><em>properly</em> considered.', text: 'From governance and contracts to tax and regulation, we help identify the legal issues behind the commercial decision.' },
-    { kicker: 'WHEN A DISPUTE TAKES SHAPE', title: 'Understand the risk.<br><em>Choose</em> the response.', text: 'We assess the facts, evidence and available routes so you can make an informed decision about what comes next.' }
+    { media: 'justice', kicker: 'ADVICE FOR DECISIONS THAT MATTER', title: 'Know what matters.<br><em>Decide</em> with clarity.', text: 'Legal advice for the decisions, obligations and disagreements that shape businesses and personal interests.' },
+    { media: 'losen', kicker: 'FOR THE WORK OF BUSINESS.', title: 'Business decisions,<br><em>properly</em> considered.', text: 'From governance and contracts to tax and regulation, we help identify the legal issues behind the commercial decision.' },
+    { media: 'legal', kicker: 'WHEN A DISPUTE TAKES SHAPE', title: 'Understand the risk.<br><em>Choose</em> the response.', text: 'We assess the facts, evidence and available routes so you can make an informed decision about what comes next.' }
   ];
   const heroTitle = document.getElementById('heroSlideTitle');
   const heroText = document.getElementById('heroSlideText');
@@ -181,6 +230,7 @@
       if (heroText) heroText.textContent = slide.text;
       if (heroKicker) heroKicker.textContent = slide.kicker;
       if (heroNumber) heroNumber.textContent = String(activeHeroSlide + 1).padStart(2, '0');
+      setHeroMedia(slide.media);
       heroDots.forEach((dot, i) => {
         const active = i === activeHeroSlide;
         dot.classList.toggle('is-active', active);
@@ -198,6 +248,7 @@
     showHeroSlide(i);
     startHeroRotation();
   }));
+  setHeroMedia(heroSlides[0].media);
   startHeroRotation();
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) window.clearInterval(heroTimer);
