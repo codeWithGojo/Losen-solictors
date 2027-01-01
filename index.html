@@ -33,7 +33,7 @@
         <a href="#about">The Firm</a><a href="#practices">Practice Areas</a><a href="#team">Our People</a><a href="#contact">Contact</a>
       </nav>
       <div class="header-actions">
-        <a class="header-cta" href="#contact">Speak with us <span aria-hidden="true">↗</span></a>
+        <a class="header-cta" href="tel:+2349028048121">Call the firm <span aria-hidden="true">↗</span></a>
         <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch colour theme"><span class="icon-sun">☼</span><span class="icon-moon">☾</span></button>
         <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
       </div>
@@ -47,8 +47,17 @@
       <div class="wrap hero-grid">
         <div class="hero-copy reveal">
           <span class="eyebrow"><i></i> LOSEN SOLICITORS · LAGOS, NIGERIA</span>
-          <h1>Clear counsel.<br><em>Confident</em> decisions.</h1>
-          <p class="hero-lede">Thoughtful legal guidance for businesses and individuals navigating important decisions, complex transactions and disputes.</p>
+          <div class="hero-slide-copy" aria-live="polite">
+            <span class="hero-slide-kicker" id="heroSlideKicker">LEGAL COUNSEL, CLEARLY CONSIDERED</span>
+            <h1 id="heroSlideTitle">Clear counsel.<br><em>Confident</em> decisions.</h1>
+            <p class="hero-lede" id="heroSlideText">Thoughtful legal guidance for businesses and individuals navigating important decisions, complex transactions and disputes.</p>
+          </div>
+          <div class="hero-slide-controls" aria-label="Choose a featured message">
+            <button type="button" class="hero-slide-dot is-active" data-slide="0" aria-label="Show slide 1" aria-pressed="true"></button>
+            <button type="button" class="hero-slide-dot" data-slide="1" aria-label="Show slide 2" aria-pressed="false"></button>
+            <button type="button" class="hero-slide-dot" data-slide="2" aria-label="Show slide 3" aria-pressed="false"></button>
+            <span class="hero-slide-count"><b id="heroSlideNumber">01</b> / 03</span>
+          </div>
           <div class="hero-buttons"><a class="button button-dark" href="#practices">Explore our practice <span>↗</span></a><a class="text-link" href="#team">Meet the partners <span>→</span></a></div>
           <div class="hero-footnote"><span class="footnote-line"></span><span>Independent thinking. Practical legal solutions.</span></div>
         </div>
@@ -64,7 +73,7 @@
       <div class="hero-bottom wrap"><span>LEGAL ADVISORY · REPRESENTATION · RESOLUTION</span><a href="#about" class="scroll-cue"><span class="scroll-dot"></span> SCROLL TO DISCOVER</a></div>
     </section>
 
-    <section class="trust-strip" aria-label="Firm overview"><div class="wrap trust-inner"><div><b>06</b><span>LEGAL PROFESSIONALS</span></div><div><b>02</b><span>PARTNERS</span></div><div><b>04</b><span>CORE PRACTICE AREAS</span></div><p>Legal perspective shaped around your priorities.</p></div></section>
+    <section class="trust-strip" aria-label="Firm overview"><div class="wrap trust-inner"><div><b class="stat-count" data-count="06">06</b><span>LEGAL PROFESSIONALS</span></div><div><b class="stat-count" data-count="02">02</b><span>PARTNERS</span></div><div><b class="stat-count" data-count="04">04</b><span>CORE PRACTICE AREAS</span></div><p>Legal perspective shaped around your priorities.</p></div></section>
 
     <section class="about-section section-pad" id="about">
       <div class="wrap about-grid">
@@ -77,10 +86,10 @@
       <div class="wrap">
         <div class="section-heading reveal"><div><span class="eyebrow">02 / WHAT WE DO</span><h2>Our practice <em>areas.</em></h2></div><p>Focused legal support across the matters that shape businesses, assets and livelihoods.</p></div>
         <div class="practice-grid">
-          <a class="practice-card edge-glow tilt-card reveal" href="#contact"><span class="practice-number">01</span><span class="practice-icon" data-icon="tax">₦</span><h3>Taxation &amp;<br>Compliance</h3><p>Guidance on tax obligations, regulatory requirements and compliance considerations.</p><span class="card-action"><span>Enquire about Taxation & Compliance</span><b class="icon-swap"><i>↗</i><i>→</i></b></span></a>
-          <a class="practice-card edge-glow tilt-card reveal reveal-delay-1" href="#contact"><span class="practice-number">02</span><span class="practice-icon" data-icon="corporate">⌘</span><h3>Corporate &amp;<br>Commercial Law</h3><p>Support for business formation, governance, commercial arrangements and transactions.</p><span class="card-action"><span>Enquire about Corporate & Commercial Law</span><b class="icon-swap"><i>↗</i><i>→</i></b></span></a>
-          <a class="practice-card edge-glow tilt-card reveal reveal-delay-2" href="#contact"><span class="practice-number">03</span><span class="practice-icon" data-icon="disputes">⚖</span><h3>Litigation &amp;<br>Dispute Resolution</h3><p>Strategic representation and dispute resolution support focused on practical outcomes.</p><span class="card-action"><span>Enquire about Litigation & Dispute Resolution</span><b class="icon-swap"><i>↗</i><i>→</i></b></span></a>
-          <a class="practice-card edge-glow tilt-card reveal reveal-delay-3" href="#contact"><span class="practice-number">04</span><span class="practice-icon" data-icon="property">⌂</span><h3>Property, Infrastructure<br>&amp; Environment</h3><p>Legal guidance on property interests, infrastructure matters and environmental considerations.</p><span class="card-action"><span>Enquire about Property, Infrastructure & Environment</span><b class="icon-swap"><i>↗</i><i>→</i></b></span></a>
+          <a class="practice-card edge-glow tilt-card reveal" href="#contact"><span class="practice-number">01</span><span class="practice-icon practice-icon-mark" data-icon="tax" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3h8l4 4v14H4V3h4Z"/><path d="M16 3v5h5M8 12h8M8 16h5"/></svg></span><h3>Taxation &amp;<br>Compliance</h3><p>Guidance on tax obligations, regulatory requirements and compliance considerations.</p><span class="card-action"><span>Enquire about Taxation & Compliance</span><b class="icon-swap"><i>↗</i><i>→</i></b></span></a>
+          <a class="practice-card edge-glow tilt-card reveal reveal-delay-1" href="#contact"><span class="practice-number">02</span><span class="practice-icon practice-icon-mark" data-icon="corporate" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="1"/><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2"/></svg></span><h3>Corporate &amp;<br>Commercial Law</h3><p>Support for business formation, governance, commercial arrangements and transactions.</p><span class="card-action"><span>Enquire about Corporate & Commercial Law</span><b class="icon-swap"><i>↗</i><i>→</i></b></span></a>
+          <a class="practice-card edge-glow tilt-card reveal reveal-delay-2" href="#contact"><span class="practice-number">03</span><span class="practice-icon practice-icon-mark" data-icon="disputes" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M5 6h14M7 6l-4 8h8L7 6Zm10 0-4 8h8l-4-8ZM9 21h6"/></svg></span><h3>Litigation &amp;<br>Dispute Resolution</h3><p>Strategic representation and dispute resolution support focused on practical outcomes.</p><span class="card-action"><span>Enquire about Litigation & Dispute Resolution</span><b class="icon-swap"><i>↗</i><i>→</i></b></span></a>
+          <a class="practice-card edge-glow tilt-card reveal reveal-delay-3" href="#contact"><span class="practice-number">04</span><span class="practice-icon practice-icon-mark" data-icon="property" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 9h.01M15 9h.01M9 12h.01M15 12h.01"/></svg></span><h3>Property, Infrastructure<br>&amp; Environment</h3><p>Legal guidance on property interests, infrastructure matters and environmental considerations.</p><span class="card-action"><span>Enquire about Property, Infrastructure & Environment</span><b class="icon-swap"><i>↗</i><i>→</i></b></span></a>
         </div>
       </div>
     </section>
@@ -104,10 +113,25 @@
     </section>
 
     <section class="contact-section section-pad" id="contact">
-      <div class="wrap contact-wrap reveal"><div class="contact-art"><img src="/lady-justice.webp" alt="Lady Justice statue" loading="lazy"></div><div class="contact-copy"><span class="eyebrow">05 / GET IN TOUCH</span><h2>Let's discuss what <em>matters.</em></h2><p>Reach out to arrange a conversation about your legal needs.</p><a class="button button-light" href="https://www.google.com/maps/dir/?api=1&destination=74+Jebba+Street%2C+Ebute+Metta%2C+Lagos%2C+Nigeria" target="_blank" rel="noopener">Get directions to our office <span>↗</span></a><p class="contact-note">For an in-person enquiry, use the office address below. Telephone and email details will be published once confirmed by the firm.</p><div class="contact-address"><span>VISIT LOSEN SOLICITORS</span><b>74 Jebba Street,<br>Ebute Metta, Lagos State, Nigeria.</b></div></div></div>
+      <div class="wrap contact-wrap reveal"><div class="contact-art"><img src="/lady-justice.webp" alt="Lady Justice statue" loading="lazy"></div><div class="contact-copy"><span class="eyebrow">06 / GET IN TOUCH</span><h2>Let's discuss what <em>matters.</em></h2><p>Tell us a little about the matter. The firm can follow up using your preferred contact details.</p>
+          <div class="contact-options">
+            <a href="tel:+2349028048121"><span>CALL</span><b>0902 804 8121</b></a>
+            <a href="mailto:losensolicitors@gmail.com"><span>EMAIL</span><b>losensolicitors@gmail.com</b></a>
+            <a href="https://wa.me/2349028048121" target="_blank" rel="noopener"><span>WHATSAPP</span><b>Start a conversation ↗</b></a>
+            <a href="https://x.com/losensolicitors" target="_blank" rel="noopener"><span>FOLLOW</span><b>@losensolicitors ↗</b></a>
+          </div>
+          <form class="contact-form" id="contactForm">
+            <label>Your name<input name="name" autocomplete="name" required></label>
+            <label>Email or phone<input name="reply" autocomplete="email" required></label>
+            <label>How can we help?<textarea name="message" rows="4" required></textarea></label>
+            <button class="button button-light" type="submit">Send enquiry via WhatsApp <span>↗</span></button>
+            <p class="form-note">Submitting opens WhatsApp with your enquiry ready to send. No details are stored on this website.</p>
+          </form>
+          <div class="contact-address"><span>VISIT LOSEN SOLICITORS</span><b>74 Jebba Street,<br>Ebute Metta, Lagos State, Nigeria.</b><a href="https://www.google.com/maps/dir/?api=1&destination=74+Jebba+Street%2C+Ebute+Metta%2C+Lagos%2C+Nigeria" target="_blank" rel="noopener">Get directions ↗</a></div></div></div>
     </section>
   </main>
 
-  <footer class="site-footer"><div class="wrap footer-top"><a class="brand brand-footer" href="/" aria-label="Losen Solicitors home"><img src="/losen-logo.jpg" alt="Losen Solicitors logo"><span class="brand-copy"><b>LOSEN</b><small>SOLICITORS</small></span></a><p>Clear counsel. Confident decisions.</p><a class="back-top" href="#top" aria-label="Back to top">↑</a></div><div class="wrap footer-bottom"><span>© <span id="year"></span> Losen Solicitors. All rights reserved.</span><span>74 Jebba Street · Ebute Metta · Lagos, Nigeria</span><span>Designed with care.</span></div></footer>
+  <a class="floating-whatsapp" href="https://wa.me/2349028048121" target="_blank" rel="noopener" aria-label="Chat with Losen Solicitors on WhatsApp"><span aria-hidden="true">◉</span><b>WhatsApp us</b></a>
+  <footer class="site-footer"><div class="wrap footer-top"><a class="brand brand-footer" href="/" aria-label="Losen Solicitors home"><img src="/losen-logo.jpg" alt="Losen Solicitors logo"><span class="brand-copy"><b>LOSEN</b><small>SOLICITORS</small></span></a><p>Clear counsel. Confident decisions.</p><a class="back-top" href="#top" aria-label="Back to top">↑</a></div><div class="wrap footer-bottom"><span>© <span id="year"></span> Losen Solicitors. All rights reserved.</span><span>74 Jebba Street · Ebute Metta · Lagos, Nigeria</span><span><a href="https://x.com/losen solicitors" target="_blank" rel="noopener">@losensolicitors on X</a></span></div></footer>
 </body>
 </html>
