@@ -262,3 +262,41 @@ html[data-theme=dark]{--accent:#c3a77f;--accent-soft:#544632}
   .floating-whatsapp{width:54px;height:54px;min-height:54px;right:14px;bottom:14px}
   .floating-whatsapp svg{width:25px;height:25px}
 }
+
+/* Full-screen Lady Justice hero: image first, no pale overlay */
+.hero{
+  width:100vw;
+  max-width:100%;
+  min-height:100vh;
+  min-height:100svh;
+  margin-left:calc(50% - 50vw);
+  padding:clamp(125px,16vh,175px) max(32px,calc((100vw - var(--wrap))/2)) 72px;
+  background:#141816;
+}
+.hero-grain{display:none!important}
+.hero-visual{position:absolute;inset:0;z-index:0;width:100%;height:100%;max-width:none;margin:0;padding:0;pointer-events:none}
+.hero-frame{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;background:#141816}
+.hero-frame:before,.hero-frame:after{display:none!important;content:none!important}
+.hero-frame img{width:100%;height:100%;object-fit:cover;object-position:center 42%;opacity:1;filter:none}
+.hero-grid{position:relative;z-index:1;width:100%;min-height:calc(100svh - 225px);display:flex;align-items:center}
+.hero-copy{max-width:min(760px,76vw);padding:45px 0 55px}
+.hero-copy .eyebrow,.hero-slide-kicker{color:#d5b98d;text-shadow:0 1px 12px rgba(0,0,0,.38)}
+.hero-copy h1,.hero-copy h1 em{color:#fff;text-shadow:0 2px 28px rgba(0,0,0,.42)}
+.hero-copy h1 em{color:#d5b98d}
+.hero-lede{color:rgba(255,255,255,.9);text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.hero-buttons .text-link{color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.45)}
+.hero-buttons .text-link:hover{color:#e2c99f}
+.hero-slide-count{color:rgba(255,255,255,.72)}
+.hero-slide-count b{color:#fff}
+.hero-slide-dot{background:rgba(255,255,255,.55)}
+.hero-slide-dot.is-active{background:#d5b98d}
+.hero-copy .button-dark{background:#f4f1eb;color:#171917}
+.hero-copy .button-dark:hover{background:#d5b98d;color:#171917}
+@media(max-width:760px){
+ .hero{min-height:100svh;padding:112px 22px 42px;margin-left:calc(50% - 50vw)}
+ .hero-grid{min-height:calc(100svh - 154px);align-items:center}
+ .hero-copy{max-width:100%;padding:50px 0 30px}
+ .hero-copy h1{font-size:clamp(42px,11vw,66px)}
+ .hero-frame img{object-position:54% center}
+ .hero-lede{color:rgba(255,255,255,.94)}
+}
