@@ -157,6 +157,99 @@
     navSections.forEach(section => sectionObserver.observe(section));
   }
 
+
+  // Accessible three-message hero rotator.
+  const heroSlides = [
+    { kicker: 'LEGAL COUNSEL, CLEARLY CONSIDERED', title: 'Clear counsel.<br><em>Confident</em> decisions.', text: 'Thoughtful legal guidance for businesses and individuals navigating important decisions, complex transactions and disputes.' },
+    { kicker: 'BUSINESS MINDED. LEGALLY GROUNDED.', title: 'Sound advice for<br><em>ambitious</em> business.', text: 'Practical support across corporate, commercial, taxation and regulatory matters, shaped around your objectives.' },
+    { kicker: 'WHEN THE DETAILS MATTER', title: 'A steady hand<br>through <em>complexity.</em>', text: 'Careful analysis and considered representation for disputes, property matters and important legal decisions.' }
+  ];
+  const heroTitle = document.getElementById('heroSlideTitle');
+  const heroText = document.getElementById('heroSlideText');
+  const heroKicker = document.getElementById('heroSlideKicker');
+  const heroNumber = document.getElementById('heroSlideNumber');
+  const heroCopy = document.querySelector('.hero-slide-copy');
+  const heroDots = [...document.querySelectorAll('.hero-slide-dot')];
+  let activeHeroSlide = 0;
+  let heroTimer;
+  const showHeroSlide = index => {
+    activeHeroSlide = (index + heroSlides.length) % heroSlides.length;
+    const slide = heroSlides[activeHeroSlide];
+    heroCopy?.classList.add('is-changing');
+    window.setTimeout(() => {
+      if (heroTitle) heroTitle.innerHTML = slide.title;
+      if (heroText) heroText.textContent = slide.text;
+      if (heroKicker) heroKicker.textContent = slide.kicker;
+      if (heroNumber) heroNumber.textContent = String(activeHeroSlide + 1).padStart(2, '0');
+      heroDots.forEach((dot, i) => {
+        const active = i === activeHeroSlide;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-pressed', String(active));
+      });
+      heroCopy?.classList.remove('is-changing');
+    }, reducedMotion ? 0 : 180);
+  };
+  const startHeroRotation = () => {
+    if (reducedMotion || heroDots.length < 2) return;
+    window.clearInterval(heroTimer);
+    heroTimer = window.setInterval(() => showHeroSlide(activeHeroSlide + 1), 6500);
+  };
+  heroDots.forEach((dot, i) => dot.addEventListener('click', () => {
+    showHeroSlide(i);
+    startHeroRotation();
+  }));
+  startHeroRotation();
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) window.clearInterval(heroTimer);
+    else startHeroRotation();
+  });
+
+  // Count the firm overview figures when they first enter the viewport.
+  const statCounters = document.querySelectorAll('.stat-count');
+  const animateCounter = element => {
+    const target = Number(element.dataset.count || element.textContent);
+    if (reducedMotion || !('requestAnimationFrame' in window)) {
+      element.textContent = String(target).padStart(2, '0');
+      return;
+    }
+    const start = performance.now();
+    const duration = 950;
+    const tick = now => {
+      const progress = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      element.textContent = String(Math.round(target * eased)).padStart(2, '0');
+      if (progress < 1) window.requestAnimationFrame(tick);
+    };
+    window.requestAnimationFrame(tick);
+  };
+  if ('IntersectionObserver' in window && statCounters.length) {
+    const counterObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        animateCounter(entry.target);
+        counterObserver.unobserve(entry.target);
+      });
+    }, { threshold: .65 });
+    statCounters.forEach(counter => counterObserver.observe(counter));
+  }
+
+  // The form opens a pre-filled WhatsApp enquiry; it does not silently collect data.
+  const contactForm = document.getElementById('contactForm');
+  contactForm?.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!contactForm.reportValidity()) return;
+    const formData = new FormData(contactForm);
+    const message = [
+      'Hello Losen Solicitors,',
+      '',
+      'I would like to make an enquiry.',
+      'Name: ' + formData.get('name'),
+      'Contact: ' + formData.get('reply'),
+      'Message: ' + formData.get('message')
+    ].join('\n');
+    window.open('https://wa.me/2349028048121?text=' + encodeURIComponent(message), '_blank', 'noopener,noreferrer');
+  });
+
   const year = document.getElementById('year');
   if (year) year.textContent = new Date().getFullYear();
 })();
