@@ -35,6 +35,7 @@
   themeButton?.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = next;
+    themeButton.setAttribute('aria-label', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
     try { localStorage.setItem('losen-theme', next); } catch (_) {}
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = next === 'dark' ? '#111412' : '#f8f7f4';
@@ -57,6 +58,14 @@
     menuButton?.setAttribute('aria-expanded', 'false');
     mobileNav.classList.remove('is-open');
   }));
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menuButton?.getAttribute('aria-expanded') === 'true') {
+      menuButton.setAttribute('aria-expanded', 'false');
+      menuButton.setAttribute('aria-label', 'Open navigation');
+      mobileNav?.classList.remove('is-open');
+      menuButton.focus();
+    }
+  });
 
   // Fade and rise sections into view; reveal immediately for browsers without IntersectionObserver.
   const revealItems = document.querySelectorAll('.reveal');
