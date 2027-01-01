@@ -204,9 +204,9 @@
   };
   // Accessible three-message hero rotator.
   const heroSlides = [
-    { image: '/hero-assets/lady-justice-4k.webp', kicker: 'ADVICE FOR DECISIONS THAT MATTER', title: 'Know what matters.<br><em>Decide</em> with clarity.', text: 'Legal advice for the decisions, obligations and disagreements that shape businesses and personal interests.' },
-    { image: '/hero-assets/losen-feature-4k.webp', kicker: 'FOR THE WORK OF BUSINESS.', title: 'Business decisions,<br><em>properly</em> considered.', text: 'From governance and contracts to tax and regulation, we help identify the legal issues behind the commercial decision.' },
-    { video: '/hero-assets/legal-film.mp4', kicker: 'WHEN A DISPUTE TAKES SHAPE', title: 'Understand the risk.<br><em>Choose</em> the response.', text: 'We assess the facts, evidence and available routes so you can make an informed decision about what comes next.' }
+    { image: '/lady-justice.webp', kicker: 'ADVICE FOR DECISIONS THAT MATTER', title: 'Know what matters.<br><em>Decide</em> with clarity.', text: 'Legal advice for the decisions, obligations and disagreements that shape businesses and personal interests.' },
+    { image: '/lady-justice.webp', kicker: 'FOR THE WORK OF BUSINESS.', title: 'Business decisions,<br><em>properly</em> considered.', text: 'From governance and contracts to tax and regulation, we help identify the legal issues behind the commercial decision.' },
+    { image: '/lady-justice.webp', kicker: 'WHEN A DISPUTE TAKES SHAPE', title: 'Understand the risk.<br><em>Choose</em> the response.', text: 'We assess the facts, evidence and available routes so you can make an informed decision about what comes next.' }
   ];
   const heroTitle = document.getElementById('heroSlideTitle');
   const heroText = document.getElementById('heroSlideText');
