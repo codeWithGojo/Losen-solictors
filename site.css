@@ -212,3 +212,36 @@ html[data-theme=dark]{--accent:#c3a77f;--accent-soft:#544632}
  .hero-image-caption{padding:27px 15px 12px}
  .hero-image-caption b{font-size:12px}
 }
+
+/* Final visual refinements requested in browser review */
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero-visual{position:absolute;inset:0;z-index:-1;width:100%;height:100%;margin:0;pointer-events:none}
+.hero-frame{position:absolute;inset:0;width:100%;height:100%;border:0;box-shadow:none;border-radius:0;overflow:hidden}
+.hero-frame:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(247,246,242,.98) 0%,rgba(247,246,242,.94) 35%,rgba(247,246,242,.58) 57%,rgba(247,246,242,.04) 100%);pointer-events:none}
+.hero-frame img{width:100%;height:100%;object-fit:cover;object-position:center 42%;filter:grayscale(.18) saturate(.68);opacity:.95}
+.hero-image-caption,.hero-index{display:none!important}
+.hero-grid{position:relative;z-index:1;min-height:min(690px,76vh);align-items:center}
+.hero-copy{max-width:620px;padding:72px 0}
+.hero-copy h1{max-width:650px;text-wrap:balance}
+.hero-slide-copy,.hero-buttons{max-width:600px}
+.hero-buttons .button,.hero-buttons .text-link,.header-cta,.header-actions button,.mid-cta .button,.contact-form .button{border-radius:7px}
+.header-actions button{overflow:hidden}
+.circle-link{border-radius:12px!important}
+.floating-whatsapp{border-radius:9px;min-height:48px}
+.floating-whatsapp svg{width:21px;height:21px;display:block;flex:none}
+.floating-whatsapp b{font-size:11px}
+.mid-cta .button-dark{border-radius:8px}
+.contact-form .button{border-radius:8px}
+.trust-inner .stat-count{display:inline-block;min-width:2ch;font-variant-numeric:tabular-nums;transition:transform .25s ease}
+.trust-inner>div:has(.stat-count){overflow:hidden}
+@media(max-width:760px){
+ .hero-grid{min-height:650px;justify-content:flex-end}
+ .hero-visual{inset:0}
+ .hero-frame:after{background:linear-gradient(180deg,rgba(247,246,242,.93) 0%,rgba(247,246,242,.88) 46%,rgba(247,246,242,.68) 100%)}
+ .hero-copy{padding:96px 0 58px;max-width:100%}
+ .hero-copy h1{max-width:100%}
+ .hero-buttons{gap:12px}
+ .hero-buttons .button{border-radius:7px}
+ .floating-whatsapp{right:14px;bottom:14px;border-radius:9px}
+}
+@media(prefers-reduced-motion:reduce){.trust-inner .stat-count{transition:none}}
