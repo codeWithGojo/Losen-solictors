@@ -351,3 +351,26 @@ body::after{
  .hero-frame img,.hero-frame video{object-position:54% center}
 }
 @media(prefers-reduced-motion:reduce){.hero-frame img,.hero-frame video{transition:none}}
+
+
+/* Scroll-reactive fractured plaster wall backdrop */
+body::after{
+  inset:-12vh -4vw;
+  z-index:-1;
+  opacity:.24;
+  pointer-events:none;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1440' height='1200' viewBox='0 0 1440 1200'%3E%3Cg fill='none' stroke='%23917f69' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='.62'%3E%3Cpath d='M130 0 147 76 121 129 160 184 139 242 184 296 157 350 199 405 171 462 215 519 188 578 229 635 203 692 246 748 219 806 263 865 237 924 280 981 252 1041 294 1100 269 1200 M147 76 208 94 243 139 288 154 M121 129 65 160 38 208 M160 184 218 204 251 246 M139 242 82 273 54 326 M184 296 244 318 276 359 M157 350 99 380 73 433 M199 405 257 430 289 470 M171 462 113 494 87 548 M215 519 275 543 306 584 M188 578 130 611 104 665 M229 635 288 660 321 701 M203 692 145 723 119 777 M246 748 306 774 339 815 M219 806 162 838 136 891 M263 865 323 890 355 932 M237 924 180 957 154 1010 M280 981 340 1007 372 1048 M252 1041 196 1073 170 1126'/%3E%3Cpath d='M1030 0 1007 62 1038 119 1001 174 1032 232 992 289 1024 346 984 404 1017 461 977 519 1009 576 969 634 1001 691 961 749 993 807 953 865 985 923 945 981 977 1039 937 1098 969 1200 M1007 62 1080 80 1119 125 1174 139 M1038 119 970 151 936 196 M1001 174 1070 194 1108 238 M1032 232 962 265 928 310 M992 289 1061 310 1098 354 M1024 346 954 379 920 424 M984 404 1053 426 1090 470 M1017 461 947 494 913 539 M977 519 1046 541 1083 586 M1009 576 939 609 905 654 M969 634 1038 656 1075 700 M1001 691 931 724 897 769 M961 749 1030 771 1067 815 M993 807 923 840 889 885 M953 865 1022 887 1059 931 M985 923 915 956 881 1001 M945 981 1014 1003 1051 1047'/%3E%3C/g%3E%3Cg fill='%23917f69' opacity='.09'%3E%3Cpath d='m410 176 54-34 42 26-17 56-62 13z M690 540l48-29 55 21-9 63-58 20z M1210 780l53-31 49 35-18 59-62 6z M520 1000l41-24 43 27-12 48-53 10z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: min(100vw,1440px) auto;
+  background-repeat:repeat-y;
+  background-position:center top;
+  transform:translate3d(0,var(--wall-scroll-offset,0px),0);
+  transition:opacity .3s ease;
+  animation:none;
+}
+@media(max-width:760px){
+  body::after{opacity:.17;background-size:155vw auto}
+}
+@media(prefers-reduced-motion:reduce){
+  body::after{transform:none!important}
+}
