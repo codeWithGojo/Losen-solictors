@@ -245,3 +245,6 @@ html[data-theme=dark]{--accent:#c3a77f;--accent-soft:#544632}
  .floating-whatsapp{right:14px;bottom:14px;border-radius:9px}
 }
 @media(prefers-reduced-motion:reduce){.trust-inner .stat-count{transition:none}}
+
+.people-note-logo{display:block;width:68px;height:68px;object-fit:contain;object-position:left center;margin:0 0 4px;background:#f3eee5;padding:5px;border-radius:7px}
+.people-note-mark{display:none}
