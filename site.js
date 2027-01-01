@@ -213,12 +213,14 @@
       return;
     }
     const start = performance.now();
-    const duration = 950;
+    const duration = 1250;
+    element.classList.add('is-counting');
     const tick = now => {
       const progress = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
       element.textContent = String(Math.round(target * eased)).padStart(2, '0');
       if (progress < 1) window.requestAnimationFrame(tick);
+      else element.classList.remove('is-counting');
     };
     window.requestAnimationFrame(tick);
   };
