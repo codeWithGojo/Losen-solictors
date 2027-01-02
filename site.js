@@ -1,307 +1,297 @@
-(() => {
-  const root = document.documentElement;
-  const body = document.body;
-  const intro = document.getElementById('introScreen');
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const seenIntroKey = 'losen-intro-seen-v1';
+import { animate, inView, scroll, press, stagger } from '/vendor/motion.min.js';
 
-  // Move the fractured plaster backdrop at a slower rate than the page
-  // to create a restrained scroll-parallax effect without affecting content.
-  if (!reducedMotion) {
-    let wallFrame = 0;
-    const updateWallParallax = () => {
-      if (wallFrame) return;
-      wallFrame = window.requestAnimationFrame(() => {
-        const offset = Math.round(window.scrollY * -0.12);
-        root.style.setProperty('--wall-scroll-offset', offset + 'px');
-        wallFrame = 0;
-      });
-    };
-    window.addEventListener('scroll', updateWallParallax, { passive: true });
-    updateWallParallax();
-  }
+const root = document.documentElement;
+const $ = (selector, scope = document) => scope.querySelector(selector);
+const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const EASE = [0.16, 1, 0.3, 1];
+const store = (area, key, value) => { try { area().setItem(key, value); } catch { /* Storage may be blocked. */ } };
 
+/* ---------- Entrance: shown once per tab, skippable ---------- */
+const introDone = new Promise(resolve => {
+  const intro = $('.intro');
+  if (!intro || !root.classList.contains('show-intro')) { intro?.remove(); resolve(); return; }
+  let leaving = false;
+  const art = animate('.intro-art', { scale: [1.1, 1] }, { duration: 3.4, ease: 'easeOut' });
+  animate('.intro-mark', { clipPath: ['inset(100% 0 0 0)', 'inset(0% 0 0 0)'], y: [24, 0] }, { duration: 1.3, delay: .2, ease: EASE });
+  const leave = async () => {
+    if (leaving) return;
+    leaving = true;
+    clearTimeout(timer);
+    store(() => sessionStorage, 'losen-intro-seen', '1');
+    resolve();
+    await animate(intro, { opacity: 0 }, { duration: .7, ease: 'easeOut' });
+    art.stop();
+    intro.remove();
+    root.classList.remove('show-intro');
+  };
+  const timer = setTimeout(leave, 2700);
+  intro.addEventListener('click', leave);
+  addEventListener('keydown', leave, { once: true });
+});
 
-  // Keep the requested three-second visual entrance to the first visit in a tab.
-  if (intro) {
-    let seen = false;
-    try { seen = sessionStorage.getItem(seenIntroKey) === '1'; } catch (_) {}
-    if (seen || reducedMotion) {
-      intro.remove();
-    } else {
-      body.classList.add('is-intro');
-      window.setTimeout(() => {
-        intro.classList.add('is-leaving');
-        body.classList.remove('is-intro');
-        try { sessionStorage.setItem(seenIntroKey, '1'); } catch (_) {}
-        window.setTimeout(() => intro.remove(), 850);
-      }, 3000);
+/* ---------- Theme ---------- */
+const themeButton = $('.theme-toggle');
+const paintTheme = () => {
+  const dark = root.dataset.theme === 'dark';
+  themeButton?.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+  const meta = $('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? '#111613' : '#f8f7f4';
+};
+paintTheme();
+themeButton?.addEventListener('click', () => {
+  const apply = () => {
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    store(() => localStorage, 'losen-theme', root.dataset.theme);
+    paintTheme();
+  };
+  if (reduced || !document.startViewTransition) { apply(); return; }
+  const box = themeButton.getBoundingClientRect();
+  const x = box.left + box.width / 2, y = box.top + box.height / 2;
+  const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  document.startViewTransition(apply).ready.then(() => root.animate(
+    { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+    { duration: 650, easing: 'cubic-bezier(.16,1,.3,1)', pseudoElement: '::view-transition-new(root)' },
+  )).catch(() => {});
+});
+
+/* ---------- Header ---------- */
+const header = $('.site-header');
+let lastY = scrollY, ticking = false;
+const paintHeader = () => {
+  ticking = false;
+  const y = Math.max(0, scrollY);
+  const hero = $('.hero');
+  header.classList.toggle('is-solid', y > (hero ? hero.offsetHeight - 90 : 20));
+  if (y < 90 || y < lastY - 6) header.classList.remove('is-hidden');
+  else if (y > lastY + 6) header.classList.add('is-hidden');
+  if (Math.abs(y - lastY) > 6) lastY = y;
+};
+addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(paintHeader); } }, { passive: true });
+addEventListener('resize', paintHeader, { passive: true });
+paintHeader();
+scroll(progress => { $('.read-progress').style.transform = `scaleX(${progress})`; });
+
+/* ---------- Mobile menu ---------- */
+const menuButton = $('.menu-toggle');
+const menu = $('.mobile-nav');
+const behindMenu = $$('main, footer, .floating-whatsapp');
+async function setMenu(open, restoreFocus = false) {
+  if ((menuButton.getAttribute('aria-expanded') === 'true') === open) return;
+  menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  root.classList.toggle('menu-open', open);
+  behindMenu.forEach(element => { element.inert = open; });
+  header.classList.remove('is-hidden');
+  if (open) {
+    menu.hidden = false;
+    if (!reduced) {
+      animate(menu, { clipPath: ['inset(0 0 100% 0)', 'inset(0 0 0% 0)'] }, { duration: .55, ease: EASE });
+      animate([...menu.children], { opacity: [0, 1], y: [26, 0] }, { duration: .5, delay: stagger(.05, { startDelay: .12 }), ease: EASE });
     }
-  }
-
-  // Brief skeleton state on direct lawyer-profile visits.
-  document.querySelectorAll('.profile-skeleton').forEach(loader => {
-    if (reducedMotion) { loader.remove(); return; }
-    window.setTimeout(() => {
-      loader.classList.add('is-hidden');
-      window.setTimeout(() => loader.remove(), 380);
-    }, 650);
-  });
-
-  const themeButton = document.querySelector('.theme-toggle');
-  themeButton?.addEventListener('click', () => {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    root.dataset.theme = next;
-    themeButton.setAttribute('aria-label', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
-    try { localStorage.setItem('losen-theme', next); } catch (_) {}
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = next === 'dark' ? '#111412' : '#f8f7f4';
-  });
-
-  const header = document.getElementById('siteHeader');
-  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 30);
-  onScroll();
-  window.addEventListener('scroll', onScroll, { passive: true });
-
-  const menuButton = document.querySelector('.menu-toggle');
-  const mobileNav = document.getElementById('mobileNav');
-  menuButton?.addEventListener('click', () => {
-    const open = menuButton.getAttribute('aria-expanded') !== 'true';
-    menuButton.setAttribute('aria-expanded', String(open));
-    menuButton.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-    mobileNav?.classList.toggle('is-open', open);
-  });
-  mobileNav?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
-    menuButton?.setAttribute('aria-expanded', 'false');
-    mobileNav.classList.remove('is-open');
-  }));
-  document.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && menuButton?.getAttribute('aria-expanded') === 'true') {
-      menuButton.setAttribute('aria-expanded', 'false');
-      menuButton.setAttribute('aria-label', 'Open navigation');
-      mobileNav?.classList.remove('is-open');
-      menuButton.focus();
-    }
-  });
-
-  // Fade and rise sections into view; reveal immediately for browsers without IntersectionObserver.
-  const revealItems = document.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && !reducedMotion) {
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    revealItems.forEach(el => observer.observe(el));
   } else {
-    revealItems.forEach(el => el.classList.add('is-visible'));
+    if (!reduced) await animate(menu, { clipPath: 'inset(0 0 100% 0)' }, { duration: .3, ease: 'easeIn' });
+    if (menuButton.getAttribute('aria-expanded') === 'false') menu.hidden = true;
+    if (restoreFocus) menuButton.focus();
   }
+}
+menuButton.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
+menu.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
+addEventListener('keydown', event => { if (event.key === 'Escape') setMenu(false, true); });
+matchMedia('(min-width: 961px)').addEventListener('change', event => { if (event.matches) setMenu(false); });
 
-  // Edge glow follows the pointer on hover-capable devices.
-  if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-    document.querySelectorAll('.edge-glow').forEach(card => {
-      card.addEventListener('pointermove', event => {
-        const rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
-        card.style.setProperty('--my', `${event.clientY - rect.top}px`);
-      });
-    });
+/* ---------- Hero: three slides ---------- */
+const hero = $('.hero');
+if (hero) {
+  const SLIDE_SECONDS = 7;
+  const slides = $$('.hero-slide', hero);
+  const tabs = $$('.hero-tab', hero);
+  const pauseButton = $('.hero-pause', hero);
+  const announcer = $('.hero-status', hero);
+  const film = $('video', hero);
+  let current = 0, clock = null, layer = 1;
+  let userPaused = reduced, hovering = false, onScreen = true;
+  let started = false;
 
-    // Restrained 3D tilt; disabled on touch and reduced-motion devices.
-    if (!reducedMotion) {
-      document.querySelectorAll('.tilt-card').forEach(card => {
-        card.addEventListener('pointermove', event => {
-          const rect = card.getBoundingClientRect();
-          const x = (event.clientX - rect.left) / rect.width - .5;
-          const y = (event.clientY - rect.top) / rect.height - .5;
-          card.style.transform = `perspective(1000px) rotateY(${x * 4}deg) rotateX(${y * -4}deg) translateY(-2px)`;
-        });
-        card.addEventListener('pointerleave', () => { card.style.transform = ''; });
-      });
-    }
+  const shouldRun = () => started && !userPaused && !hovering && onScreen && !document.hidden;
+  const syncClock = () => { if (clock) shouldRun() ? clock.play() : clock.pause(); };
+  const syncFilm = () => {
+    if (!film) return;
+    if (slides[current].contains(film) && !userPaused && onScreen && !document.hidden) film.play().catch(() => {});
+    else film.pause();
+  };
+  function startClock() {
+    clock?.cancel();
+    tabs.forEach((tab, index) => { $('b', tab).style.transform = `scaleX(${index < current || (reduced && index === current) ? 1 : 0})`; });
+    if (reduced) return;
+    const mine = animate($('b', tabs[current]), { scaleX: [0, 1] }, { duration: SLIDE_SECONDS, ease: 'linear' });
+    clock = mine;
+    mine.finished.then(() => { if (clock === mine && shouldRun()) show(current + 1); }).catch(() => {});
+    syncClock();
   }
-
-
-  // Hide the fixed header while moving down; restore it when the reader reverses direction.
-  let lastScrollY = window.scrollY;
-  let scrollTicking = false;
-  const updateScrollChrome = () => {
-    const currentY = window.scrollY;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const progress = Math.min(100, Math.max(0, currentY / maxScroll * 100));
-    root.style.setProperty('--scroll-progress', progress + '%');
-    if (header) {
-      const menuOpen = menuButton?.getAttribute('aria-expanded') === 'true';
-      if (currentY < 80 || currentY < lastScrollY - 6 || menuOpen) {
-        header.classList.remove('is-hidden');
-      } else if (currentY > lastScrollY + 8) {
-        header.classList.add('is-hidden');
-      }
-    }
-    lastScrollY = currentY;
-    scrollTicking = false;
-  };
-  window.addEventListener('scroll', () => {
-    if (!scrollTicking) {
-      window.requestAnimationFrame(updateScrollChrome);
-      scrollTicking = true;
-    }
-  }, { passive: true });
-  window.addEventListener('resize', updateScrollChrome, { passive: true });
-  updateScrollChrome();
-
-  // Keep the desktop navigation's current section clear without changing page content.
-  const navLinks = [...document.querySelectorAll('.desktop-nav a[href^="#"]')];
-  const navSections = navLinks
-    .map(link => document.querySelector(link.getAttribute('href')))
-    .filter(Boolean);
-  if ('IntersectionObserver' in window && navSections.length) {
-    const sectionObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        navLinks.forEach(link => {
-          if (link.getAttribute('href') === '#' + entry.target.id) {
-            link.setAttribute('aria-current', 'location');
-          } else {
-            link.removeAttribute('aria-current');
-          }
-        });
-      });
-    }, { rootMargin: '-28% 0px -58% 0px' });
-    navSections.forEach(section => sectionObserver.observe(section));
+  function revealCopy(slide, delay = 0) {
+    if (reduced) return;
+    animate($$('.line > span', slide), { y: ['112%', '0%'] }, { duration: .95, delay: stagger(.09, { startDelay: delay }), ease: EASE });
+    animate($('.hero-copy p', slide), { opacity: [0, 1], y: [18, 0] }, { duration: .7, delay: delay + .3, ease: EASE });
   }
-
-
-  // Three local hero assets are kept in /hero-assets for fast static delivery.
-  const heroImage = document.getElementById('heroBackgroundImage');
-  const heroVideo = document.getElementById('heroBackgroundVideo');
-  const existingHeroImage = '/lady-justice.webp';
-  const setHeroMedia = (slide) => {
-    if (!slide || !heroImage || !heroVideo) return;
-    if (slide.video) {
-      heroVideo.src = slide.video;
-      heroVideo.classList.add('is-active');
-      heroImage.classList.add('is-hidden');
-      heroVideo.load();
-      const playResult = heroVideo.play();
-      if (playResult && typeof playResult.catch === 'function') playResult.catch(()=>{});
-      heroVideo.onerror = () => {
-        heroVideo.pause();
-        heroVideo.classList.remove('is-active');
-        heroImage.classList.remove('is-hidden');
-        heroImage.src = existingHeroImage;
-      };
-    } else {
-      heroVideo.pause();
-      heroVideo.classList.remove('is-active');
-      heroImage.classList.remove('is-hidden');
-      heroImage.src = slide.image || existingHeroImage;
-      heroImage.onerror = () => { heroImage.onerror = null; heroImage.src = existingHeroImage; };
+  function show(next, { announce = false, direction = 1 } = {}) {
+    next = (next + slides.length) % slides.length;
+    if (next === current) return;
+    const leaving = slides[current], entering = slides[next];
+    current = next;
+    slides.forEach((slide, index) => { slide.inert = index !== next; });
+    tabs.forEach((tab, index) => tab.setAttribute('aria-pressed', String(index === next)));
+    entering.style.zIndex = String(++layer);
+    entering.classList.add('is-active');
+    const settle = () => slides.forEach((slide, index) => { if (index !== current) slide.classList.remove('is-active'); });
+    if (reduced) settle();
+    else {
+      // The new picture is drawn across the old one, easing out of a slight zoom.
+      animate(entering, { clipPath: [direction > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)', 'inset(0 0 0 0%)'] }, { duration: 1.1, ease: EASE })
+        .finished.then(() => { if (slides[current] === entering) settle(); }).catch(() => {});
+      animate($('.hero-zoom', entering), { scale: [1.14, 1] }, { duration: 2.2, ease: EASE });
+      animate($('.hero-zoom', leaving), { scale: [1, 1.05] }, { duration: 1.1, ease: EASE });
+      revealCopy(entering, .25);
     }
+    if (announce) announcer.textContent = `Slide ${next + 1} of ${slides.length}: ${$('h1, h2', entering).textContent.replace(/\s+/g, ' ').trim()}`;
+    startClock();
+    syncFilm();
+  }
+  const go = step => show(current + step, { announce: true, direction: step });
+  tabs.forEach((tab, index) => tab.addEventListener('click', () => show(index, { announce: true, direction: index >= current ? 1 : -1 })));
+  $('.hero-prev', hero).addEventListener('click', () => go(-1));
+  $('.hero-next', hero).addEventListener('click', () => go(1));
+  const paintPause = () => {
+    hero.classList.toggle('is-paused', userPaused);
+    pauseButton.setAttribute('aria-label', userPaused ? 'Play slideshow' : 'Pause slideshow');
   };
-  // Accessible three-message hero rotator.
-  const heroSlides = [
-    { image: '/lady-justice.webp', kicker: 'ADVICE FOR DECISIONS THAT MATTER', title: 'Know what matters.<br><em>Decide</em> with clarity.', text: 'Legal advice for the decisions, obligations and disagreements that shape businesses and personal interests.' },
-    { image: '/lady-justice.webp', kicker: 'FOR THE WORK OF BUSINESS.', title: 'Business decisions,<br><em>properly</em> considered.', text: 'From governance and contracts to tax and regulation, we help identify the legal issues behind the commercial decision.' },
-    { image: '/lady-justice.webp', kicker: 'WHEN A DISPUTE TAKES SHAPE', title: 'Understand the risk.<br><em>Choose</em> the response.', text: 'We assess the facts, evidence and available routes so you can make an informed decision about what comes next.' }
-  ];
-  const heroTitle = document.getElementById('heroSlideTitle');
-  const heroText = document.getElementById('heroSlideText');
-  const heroKicker = document.getElementById('heroSlideKicker');
-  const heroNumber = document.getElementById('heroSlideNumber');
-  const heroCopy = document.querySelector('.hero-slide-copy');
-  const heroDots = [...document.querySelectorAll('.hero-slide-dot')];
-  let activeHeroSlide = 0;
-  let heroTimer;
-  const showHeroSlide = index => {
-    activeHeroSlide = (index + heroSlides.length) % heroSlides.length;
-    const slide = heroSlides[activeHeroSlide];
-    heroCopy?.classList.add('is-changing');
-    window.setTimeout(() => {
-      if (heroTitle) heroTitle.innerHTML = slide.title;
-      if (heroText) heroText.textContent = slide.text;
-      if (heroKicker) heroKicker.textContent = slide.kicker;
-      if (heroNumber) heroNumber.textContent = String(activeHeroSlide + 1).padStart(2, '0');
-      setHeroMedia(slide);
-      heroDots.forEach((dot, i) => {
-        const active = i === activeHeroSlide;
-        dot.classList.toggle('is-active', active);
-        dot.setAttribute('aria-pressed', String(active));
-      });
-      heroCopy?.classList.remove('is-changing');
-    }, reducedMotion ? 0 : 180);
-  };
-  const startHeroRotation = () => {
-    if (reducedMotion || heroDots.length < 2) return;
-    window.clearInterval(heroTimer);
-    heroTimer = window.setInterval(() => showHeroSlide(activeHeroSlide + 1), 6500);
-  };
-  heroDots.forEach((dot, i) => dot.addEventListener('click', () => {
-    showHeroSlide(i);
-    startHeroRotation();
-  }));
-  setHeroMedia(heroSlides[0]);
-  startHeroRotation();
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) window.clearInterval(heroTimer);
-    else startHeroRotation();
+  pauseButton.addEventListener('click', () => { userPaused = !userPaused; paintPause(); syncClock(); syncFilm(); });
+  if (reduced) pauseButton.hidden = true;
+  paintPause();
+
+  $('.hero-controls', hero).addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight') go(1);
+    if (event.key === 'ArrowLeft') go(-1);
   });
+  // Hold the slide while someone is using the controls, not merely resting over the picture.
+  const foot = $('.hero-foot', hero);
+  if (finePointer) {
+    foot.addEventListener('pointerenter', () => { hovering = true; syncClock(); });
+    foot.addEventListener('pointerleave', () => { hovering = false; syncClock(); });
+  }
+  let touch = null;
+  hero.addEventListener('touchstart', event => { touch = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null; }, { passive: true });
+  hero.addEventListener('touchend', event => {
+    if (!touch) return;
+    const dx = event.changedTouches[0].clientX - touch.x, dy = event.changedTouches[0].clientY - touch.y;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) go(dx < 0 ? 1 : -1);
+    touch = null;
+  }, { passive: true });
+  new IntersectionObserver(([entry]) => { onScreen = entry.isIntersecting; root.classList.toggle('hero-in-view', entry.intersectionRatio > .5); syncClock(); syncFilm(); }, { threshold: [.2, .5] }).observe(hero);
+  document.addEventListener('visibilitychange', () => { syncClock(); syncFilm(); });
 
-  // Count the firm overview figures when they first enter the viewport.
-  const statCounters = document.querySelectorAll('.stat-count');
-  const animateCounter = element => {
-    const target = Number(element.dataset.count || element.textContent);
-    if (reducedMotion || !('requestAnimationFrame' in window)) {
-      element.textContent = String(target).padStart(2, '0');
+  slides.forEach((slide, index) => { slide.inert = index !== 0; });
+  if (!reduced) {
+    $$('.line > span', slides[0]).forEach(line => { line.style.transform = 'translateY(112%)'; });
+    const stage = $('.hero-stage', hero);
+    scroll((_, info) => { if (info.y.current <= innerHeight) stage.style.transform = `translateY(${info.y.current * .14}px)`; });
+  }
+  introDone.then(() => {
+    started = true;
+    startClock();
+    revealCopy(slides[0], .1);
+    if (!reduced) {
+      animate($('.hero-zoom', slides[0]), { scale: [1.1, 1] }, { duration: 2.4, ease: EASE });
+      animate([...$('.hero-actions').children, $('.hero-controls')], { opacity: [0, 1], y: [18, 0] }, { duration: .7, delay: stagger(.08, { startDelay: .5 }), ease: EASE });
+    }
+  });
+}
+
+/* ---------- Scroll moments. Content is visible without this script. ---------- */
+if (!reduced) {
+  const below = element => element.getBoundingClientRect().top > innerHeight * .9;
+  const pending = new Set();
+  const prepare = (element, hidden, play, watch = element) => {
+    if (!below(element)) return;
+    Object.assign(element.style, hidden);
+    pending.add(element);
+    inView(watch, () => { pending.delete(element); play(); }, { margin: '0px 0px -12% 0px' });
+  };
+  // Portraits open like a shutter; ruled lists arrive as lists.
+  $$('.partner-image, .profile-portrait').forEach(frame => prepare(frame, { clipPath: 'inset(100% 0 0 0)' }, () => {
+    animate(frame, { clipPath: ['inset(100% 0 0 0)', 'inset(0% 0 0 0)'] }, { duration: 1.1, ease: EASE });
+    animate($('img', frame), { scale: [1.18, 1] }, { duration: 1.5, ease: EASE }).finished.then(() => { $('img', frame).style.transform = ''; });
+  }, frame.parentElement)); // A clipped frame may never intersect, so its card is watched instead.
+  $$('.practice-row, .steps li').forEach(row => prepare(row, { opacity: '0' }, () =>
+    animate(row, { opacity: [0, 1], y: [30, 0] }, { duration: .75, ease: EASE }).finished.then(() => { row.style.transform = ''; })));
+  const showAll = () => pending.forEach(element => { element.style.opacity = ''; element.style.clipPath = ''; });
+  addEventListener('beforeprint', showAll);
+
+  $$('[data-count]').forEach(element => inView(element, () => {
+    const target = Number(element.dataset.count);
+    animate(0, target, { duration: 1, ease: 'easeOut', onUpdate: value => { element.textContent = Math.round(value); } });
+  }));
+}
+
+/* ---------- Touch and pointer feedback ---------- */
+if (!reduced) {
+  press('.button, .icon-button, .floating-whatsapp', element => {
+    animate(element, { scale: .95 }, { type: 'spring', stiffness: 700, damping: 32 });
+    return () => animate(element, { scale: 1 }, { type: 'spring', stiffness: 420, damping: 22 });
+  });
+  // Main actions lean slightly toward a mouse pointer.
+  if (finePointer) $$('.hero-actions .button, .cta .button, .floating-whatsapp').forEach(element => {
+    element.addEventListener('pointermove', event => {
+      const box = element.getBoundingClientRect();
+      animate(element, { x: (event.clientX - box.left - box.width / 2) * .12, y: (event.clientY - box.top - box.height / 2) * .18 }, { duration: .3, ease: 'easeOut' });
+    });
+    element.addEventListener('pointerleave', () => animate(element, { x: 0, y: 0 }, { type: 'spring', stiffness: 260, damping: 18 }));
+  });
+}
+
+/* ---------- Current section in the navigation ---------- */
+const sectionLinks = new Map($$('.desktop-nav a[href^="/#"]').map(link => [link.getAttribute('href').slice(2), link]));
+const sections = [...sectionLinks.keys()].map(id => document.getElementById(id)).filter(Boolean);
+if (sections.length) {
+  const visible = new Set();
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(({ target, isIntersecting }) => isIntersecting ? visible.add(target.id) : visible.delete(target.id));
+    sectionLinks.forEach((link, id) => visible.has(id) ? link.setAttribute('aria-current', 'location') : link.removeAttribute('aria-current'));
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  sections.forEach(section => observer.observe(section));
+}
+
+/* ---------- Enquiry: opens a pre-addressed Gmail message, stores nothing ---------- */
+const form = $('#contactForm');
+if (form) {
+  const messages = { name: 'Enter your name.', reply: 'Enter an email address or phone number so we can reply.', message: 'Tell us briefly what you need help with.' };
+  const check = field => {
+    const text = field.value.trim() ? '' : messages[field.name];
+    document.getElementById(field.id + '-error').textContent = text;
+    text ? field.setAttribute('aria-invalid', 'true') : field.removeAttribute('aria-invalid');
+    return !text;
+  };
+  const fields = $$('input, textarea', form);
+  form.noValidate = true;
+  fields.forEach(field => field.addEventListener('input', () => { if (field.hasAttribute('aria-invalid')) check(field); }));
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const invalid = fields.filter(field => !check(field));
+    if (invalid.length) {
+      invalid[0].focus();
+      if (!reduced) animate(invalid.map(field => field.parentElement), { x: [0, -7, 6, -3, 0] }, { duration: .35 });
       return;
     }
-    const start = performance.now();
-    const duration = 1250;
-    element.classList.add('is-counting');
-    const tick = now => {
-      const progress = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      element.textContent = String(Math.round(target * eased)).padStart(2, '0');
-      if (progress < 1) window.requestAnimationFrame(tick);
-      else element.classList.remove('is-counting');
-    };
-    window.requestAnimationFrame(tick);
-  };
-  if ('IntersectionObserver' in window && statCounters.length) {
-    const counterObserver = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        animateCounter(entry.target);
-        counterObserver.unobserve(entry.target);
-      });
-    }, { threshold: .65 });
-    statCounters.forEach(counter => counterObserver.observe(counter));
-  }
-
-  // The form opens a pre-addressed Gmail compose window; it does not silently collect data.
-  const contactForm = document.getElementById('contactForm');
-  contactForm?.addEventListener('submit', event => {
-    event.preventDefault();
-    if (!contactForm.reportValidity()) return;
-    const formData = new FormData(contactForm);
-    const message = [
-      'Hello Losen Solicitors,',
-      '',
-      'I would like to make an enquiry.',
-      'Name: ' + formData.get('name'),
-      'Contact: ' + formData.get('reply'),
-      'Message: ' + formData.get('message')
-    ].join('\n');
-    const gmailCompose = 'https://mail.google.com/mail/?view=cm&fs=1&to=' +
-      encodeURIComponent('losensolicitors@gmail.com') +
-      '&su=' + encodeURIComponent('Website enquiry - Losen Solicitors') +
-      '&body=' + encodeURIComponent(message);
-    window.open(gmailCompose, '_blank', 'noopener,noreferrer');
+    const data = new FormData(form);
+    const body = ['Hello Losen Solicitors,', '', 'I would like to make an enquiry.', `Name: ${data.get('name')}`, `Contact: ${data.get('reply')}`, `Message: ${data.get('message')}`].join('\n');
+    const to = 'losensolicitors@gmail.com', subject = 'Website enquiry - Losen Solicitors';
+    open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener,noreferrer');
+    const fallback = document.createElement('a');
+    fallback.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    fallback.textContent = 'Open it in your email app instead';
+    $('.form-status', form).replaceChildren('Your message is ready in Gmail. Press Send there to finish. ', fallback, '.');
   });
+}
 
-  const year = document.getElementById('year');
-  if (year) year.textContent = new Date().getFullYear();
-})();
+$$('.year').forEach(element => { element.textContent = new Date().getFullYear(); });
