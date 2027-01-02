@@ -1,28 +1,34 @@
-# Losen Solicitors Website
+# Losen Solicitors website
 
-A responsive, white-first law firm website with a persistent light/dark theme switcher, a three-second Lady Justice intro, scroll reveals, subtle 3D tilt, pointer-following edge glow, icon swap interactions, partner avatar hover expansion, and individual partner pages.
+A static site: plain HTML, one stylesheet (`site.css`) and one script (`site.js`). There is no build step.
 
 ## Run locally
-
-This is a static website. From the project directory, run:
 
 ```bash
 npx serve .
 ```
 
-Or use any static web server with the project root as the document root.
+## Deploy
 
-## Deploy to Vercel
+Import the repository into Vercel, or deploy the project root. No environment variables are needed.
 
-Import the repository into Vercel, or deploy the project root with the Vercel CLI. It does not require environment variables or a backend.
+## Hero slides
 
-## Current content scope
+The three slides are in `index.html`. Their pictures are in `hero-assets/`:
 
-- Partners: Ololade Dawodu and Ajadi Omoseni.
-- Four additional lawyer profiles are intentionally not fabricated. Add their approved names, portraits, roles and biographies before publishing their profile cards.
-- Ajadi's short biography is limited to details visible in the LinkedIn screenshot supplied for this project: LL.B/BL, Corporate Law and Lagos State University. Confirm the exact academic and professional details before public launch.
-- No phone number, email address, founding year, or firm-wide promotional claims have been added because they were not supplied.
+| Slide | File |
+| --- | --- |
+| 1. Lady Justice | `lady-justice-wide.webp` (desktop), `lady-justice-tall.webp` (phones) |
+| 2. Firm monogram | `losen-monogram.webp`, cut from the supplied logo |
+| 3. Legal film | `legal-film.mp4` and `legal-film-poster.webp` |
 
-## Assets
+To use a sharper photograph or film, replace a file and keep its name. Each slide lasts seven seconds (`SLIDE_SECONDS` in `site.js`).
 
-The logo, Lady Justice visual and two partner portraits are based on images supplied for this project.
+## Motion
+
+Animation uses [Motion](https://motion.dev), the plain JavaScript version of Framer Motion, bundled in `vendor/motion.min.js`. To rebuild it, bundle `export { animate, inView, scroll, hover, press, stagger } from 'motion'` as an ES module with esbuild. Visitors who ask for reduced motion get a still site with manual slides.
+
+## Content
+
+- Partners: Ololade Dawodu and Ajadi Omoseni. Add other lawyers only with approved names, portraits and biographies.
+- The enquiry form opens a pre-filled Gmail message. The site stores nothing.
