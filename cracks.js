@@ -37,7 +37,7 @@ function makeCrack(width, height, slot, slots) {
 }
 
 // Cracks stay faint where there are words, so text is always easy to read.
-const WORDS = 'h1, h2, h3, p, li, form, address, nav';
+const WORDS = 'h1, h2, h3, p, li, form, address, nav, figcaption';
 function quieten(crack, field) {
   for (const piece of crack.pieces) {
     let nearest = Infinity;

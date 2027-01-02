@@ -20,9 +20,17 @@ The three slides are in `index.html`. Their pictures are in `hero-assets/`:
 | --- | --- |
 | 1. Lady Justice | `lady-justice-wide.webp` (desktop), `lady-justice-tall.webp` (phones) |
 | 2. Firm monogram | `losen-monogram.webp`, cut from the supplied logo |
-| 3. Legal film | `legal-film.mp4` and `legal-film-poster.webp` |
+| 3. Legal film | `legal-film.mp4`, `legal-film-small.mp4` (phones) and `legal-film-poster.webp` |
 
-To use a sharper photograph or film, replace a file and keep its name. Each slide lasts seven seconds (`SLIDE_SECONDS` in `site.js`).
+To use a sharper photograph or film, replace a file and keep its name. Slides last seven seconds (`SLIDE_SECONDS` in `site.js`); the film gets fourteen (`FILM_SECONDS`).
+
+## Client portal
+
+`client-portal.html` is a coming-soon page with a live Lagos clock. Set `data-opens` on `.clock` to an opening time, such as `2027-03-01T09:00:00+01:00`, to show a countdown as well.
+
+## Search and sharing
+
+If the site moves to its own domain, replace `losen-solicitors-site.vercel.app` in the page heads, `sitemap.xml` and `robots.txt`.
 
 ## Motion
 
