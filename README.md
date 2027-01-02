@@ -20,7 +20,7 @@ The three slides are in `index.html`. Their pictures are in `hero-assets/`:
 | --- | --- |
 | 1. Lady Justice | `lady-justice-wide.webp` (desktop), `lady-justice-tall.webp` (phones) |
 | 2. Firm monogram | `losen-monogram.webp`, cut from the supplied logo |
-| 3. Legal film | `legal-film.mp4` and `legal-film-poster.webp` |
+| 3. Legal film | `legal-film.mp4`, `legal-film-small.mp4` (phones) and `legal-film-poster.webp` |
 
 To use a sharper photograph or film, replace a file and keep its name. Slides last seven seconds (`SLIDE_SECONDS` in `site.js`); the film gets fourteen (`FILM_SECONDS`).
 
