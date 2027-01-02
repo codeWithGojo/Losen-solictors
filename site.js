@@ -105,7 +105,7 @@ matchMedia('(min-width: 961px)').addEventListener('change', event => { if (event
 /* ---------- Hero: three slides ---------- */
 const hero = $('.hero');
 if (hero) {
-  const SLIDE_SECONDS = 7;
+  const SLIDE_SECONDS = 7, FILM_SECONDS = 14;
   const slides = $$('.hero-slide', hero);
   const tabs = $$('.hero-tab', hero);
   const pauseButton = $('.hero-pause', hero);
@@ -126,7 +126,7 @@ if (hero) {
     clock?.cancel();
     tabs.forEach((tab, index) => { $('b', tab).style.transform = `scaleX(${index < current || (reduced && index === current) ? 1 : 0})`; });
     if (reduced) return;
-    const mine = animate($('b', tabs[current]), { scaleX: [0, 1] }, { duration: SLIDE_SECONDS, ease: 'linear' });
+    const mine = animate($('b', tabs[current]), { scaleX: [0, 1] }, { duration: slides[current].contains(film) ? FILM_SECONDS : SLIDE_SECONDS, ease: 'linear' });
     clock = mine;
     mine.finished.then(() => { if (clock === mine && shouldRun()) show(current + 1); }).catch(() => {});
     syncClock();
@@ -285,7 +285,7 @@ if (form) {
       return;
     }
     const data = new FormData(form);
-    const body = ['Hello Losen Solicitors,', '', 'I would like to make an enquiry.', `Name: ${data.get('name')}`, `Contact: ${data.get('reply')}`, `Message: ${data.get('message')}`].join('\n');
+    const body = ['Hello Losen Solicitors,', '', 'I would like to make an enquiry.', `Name: ${data.get('name')}`, `Contact: ${data.get('reply')}`, `About: ${data.get('area')}`, `Message: ${data.get('message')}`].join('\n');
     const to = 'losensolicitors@gmail.com', subject = 'Website enquiry - Losen Solicitors';
     open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, '_blank', 'noopener,noreferrer');
     const fallback = document.createElement('a');
@@ -296,6 +296,48 @@ if (form) {
 }
 
 $$('.year').forEach(element => { element.textContent = new Date().getFullYear(); });
+
+/* ---------- Common questions: the answer eases in when opened ---------- */
+$$('.faq details').forEach(item => item.addEventListener('toggle', () => {
+  if (item.open && !reduced) animate($('p', item), { opacity: [0, 1], y: [-8, 0] }, { duration: .4, ease: EASE });
+}));
+
+/* ---------- Client portal clock: Lagos time, or a countdown once an opening date is set ---------- */
+const clock = $('.clock');
+if (clock) {
+  const opens = Date.parse(clock.dataset.opens);
+  const label = $('.clock-time', clock), note = $('.clock-note', clock);
+  const lagos = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const hands = ['hour', 'minute', 'second'].map(name => $(`.hand-${name}`, clock));
+  let turns = null;
+  const tick = () => {
+    const now = new Date();
+    const [hours, minutes, seconds] = lagos.format(now).split(':').map(Number);
+    const day = hours * 3600 + minutes * 60 + seconds;
+    const angles = [day / 120, day / 10, day * 6];
+    hands.forEach((hand, index) => {
+      // Set the style directly: Motion would turn an SVG group around its own middle, not the centre pin.
+      const point = angle => { hand.style.transform = `rotate(${angle}deg)`; };
+      const from = turns?.[index], to = angles[index];
+      // The second hand lands with a small mechanical bounce.
+      if (!reduced && index === 2 && from < to) animate(from, to, { type: 'spring', stiffness: 520, damping: 17, onUpdate: point });
+      else point(to);
+    });
+    turns = angles;
+    const left = opens - now;
+    if (left > 0) {
+      const total = Math.floor(left / 1000);
+      label.textContent = `${Math.floor(total / 86400)}d ${Math.floor(total / 3600) % 24}h ${Math.floor(total / 60) % 60}m ${total % 60}s`;
+      note.textContent = 'until the portal opens';
+    } else {
+      label.textContent = [hours, minutes, seconds].map(part => String(part).padStart(2, '0')).join(':');
+      note.textContent = 'Lagos, Nigeria';
+    }
+    setTimeout(tick, 1000 - Date.now() % 1000 + 5);
+  };
+  tick();
+  if (!reduced) animate('.clock .ticks line', { opacity: [0, 1] }, { duration: .5, delay: stagger(.012) }).finished.then(() => $$('.clock .ticks line').forEach(line => line.style.removeProperty('opacity'))).catch(() => {});
+}
 
 /* ---------- Moving gold cracks behind the sections ---------- */
 addCracks($$('main > section:not(.hero, .facts)'), { reduced, finePointer });
