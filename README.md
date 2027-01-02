@@ -28,6 +28,8 @@ To use a sharper photograph or film, replace a file and keep its name. Each slid
 
 Animation uses [Motion](https://motion.dev), the plain JavaScript version of Framer Motion, bundled in `vendor/motion.min.js`. To rebuild it, bundle `export { animate, inView, scroll, hover, press, stagger } from 'motion'` as an ES module with esbuild. Visitors who ask for reduced motion get a still site with manual slides.
 
+The gold cracks behind each section are drawn by `cracks.js`. `GROW` and `FADE` set their speed, and `base` in `draw` sets how strong they look.
+
 ## Content
 
 - Partners: Ololade Dawodu and Ajadi Omoseni. Add other lawyers only with approved names, portraits and biographies.

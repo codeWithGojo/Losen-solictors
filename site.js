@@ -1,4 +1,5 @@
 import { animate, inView, scroll, press, stagger } from '/vendor/motion.min.js';
+import { addCracks } from '/cracks.js';
 
 const root = document.documentElement;
 const $ = (selector, scope = document) => scope.querySelector(selector);
@@ -295,3 +296,6 @@ if (form) {
 }
 
 $$('.year').forEach(element => { element.textContent = new Date().getFullYear(); });
+
+/* ---------- Moving gold cracks behind the sections ---------- */
+addCracks($$('main > section:not(.hero, .facts)'), { reduced, finePointer });

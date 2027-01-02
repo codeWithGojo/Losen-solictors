@@ -330,9 +330,13 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .hero{min-height:360px}
 }
 
+/* Moving cracks sit between a section's background and its content */
+main>section:not(.hero,.facts){position:relative;isolation:isolate}
+.cracks{position:absolute;z-index:-1;top:0;left:0;max-width:none;pointer-events:none}
+
 /* Theme change wipes outward from the toggle */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 }
-@media print{.site-header,.floating-whatsapp,.hero-controls,.mobile-nav{display:none}}
+@media print{.cracks,.site-header,.floating-whatsapp,.hero-controls,.mobile-nav{display:none}}
